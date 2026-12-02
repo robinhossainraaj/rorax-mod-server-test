@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RORAX MODS — Admin</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #141820;
+      --surface2: #1a2030;
+      --border: #252b38;
+      --text: #e8edf4;
+      --muted: #8a95a8;
+      --accent: #c7f542;
+      --accent-dim: rgba(199,245,66,0.12);
+      --danger: #ff5c5c;
+      --danger-dim: rgba(255,92,92,0.12);
+      --ok: #4ade80;
+      --radius: 10px;
+      --shadow: 0 8px 30px rgba(0,0,0,0.25);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    button, input, select, textarea { font: inherit; }
+    a { color: var(--accent); }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at top, #182010 0%, var(--bg) 60%); }
+    .login-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; box-shadow: var(--shadow); }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 10px; background: var(--accent); color: #111; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+    .brand h1 { font-size: 22px; letter-spacing: 0.5px; }
+    .login-card p { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 11px 13px; background: #0f131a; border: 1px solid var(--border); color: var(--text); border-radius: 8px; outline: none; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: rgba(199,245,66,0.55); box-shadow: 0 0 0 3px rgba(199,245,66,0.1); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; font-weight: 600; font-size: 14px; transition: .15s; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #111; width: 100%; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--surface2); }
+    .btn-danger { background: var(--danger-dim); color: var(--danger); border-color: rgba(255,92,92,0.25); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .error-msg { background: var(--danger-dim); color: var(--danger); padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* App shell */
+    .app { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+    .sidebar { background: #10141c; border-right: 1px solid var(--border); padding: 20px 0; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+    .sidebar .brand { padding: 0 20px 20px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .sidebar .brand h1 { font-size: 18px; }
+    .nav { flex: 1; padding: 8px 12px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; color: var(--muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; font-size: 14px; text-align: left; margin-bottom: 2px; }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: var(--accent-dim); color: var(--accent); }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .sidebar-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
+    .sidebar-footer .who { font-size: 13px; color: var(--muted); margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-footer .who strong { color: var(--text); display: block; }
+    .main { padding: 28px 32px; overflow: auto; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .page-header h2 { font-size: 24px; font-weight: 650; }
+    .page-header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .stat-label { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .stat-value { font-size: 28px; font-weight: 700; }
+    .stat-value.accent { color: var(--accent); }
+
+    /* Panels / tables */
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 24px; }
+    .panel-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .panel-head h3 { font-size: 15px; font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 20px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 550; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(255,255,255,0.01); }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: rgba(255,255,255,0.015); }
+    .badge { display: inline-flex; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .badge-ok { background: rgba(74,222,128,0.12); color: var(--ok); }
+    .badge-off { background: rgba(138,149,168,0.15); color: var(--muted); }
+    .actions { display: flex; gap: 6px; }
+    .empty { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 14px; }
+
+    /* Forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; padding: 20px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-actions { padding: 0 20px 20px; display: flex; gap: 10px; justify-content: flex-end; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+    .toggle-row:last-child { border-bottom: 0; }
+    .toggle-row .label { font-size: 14px; }
+    .toggle-row .desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch span { position: absolute; inset: 0; background: #333d50; border-radius: 24px; cursor: pointer; transition: .2s; }
+    .switch span::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+    .switch input:checked + span { background: rgba(199,245,66,0.35); }
+    .switch input:checked + span::before { transform: translateX(20px); background: var(--accent); }
+
+    /* Modal */
+    .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; place-items: center; padding: 20px; z-index: 100; }
+    .modal-back.show { display: grid; }
+    .modal { width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); max-height: 90vh; overflow: auto; }
+    .modal-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h3 { font-size: 17px; }
+    .modal-close { background: transparent; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; line-height: 1; }
+    .modal .form-grid { padding: 20px; }
+    .modal .form-actions { padding: 0 20px 20px; }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 18px; background: #222a38; color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-size: 14px; box-shadow: var(--shadow); z-index: 200; opacity: 0; transform: translateY(10px); transition: .2s; max-width: 360px; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { border-color: rgba(255,92,92,0.4); color: #ff8a8a; }
+
+    @media (max-width: 800px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+      .nav { display: flex; overflow-x: auto; gap: 4px; padding: 8px 12px; }
+      .nav-item { width: auto; white-space: nowrap; margin-bottom: 0; }
+      .sidebar-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .sidebar-footer .who { margin-bottom: 0; }
+      .main { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand"><div class="brand-mark">R</div><h1>RORAX MODS</h1></div>
+    <p>Sign in to the admin panel to manage keys, games, settings, and payloads.</p>
+    <div id="loginError" class="error-msg"></div>
+    <form id="loginForm">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
+    </form>
+    <p style="margin-top:20px;margin-bottom:0;font-size:12px;color:#666">Default: admin / admin123 — change it after first login.</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">R</div><h1>RORAX MODS</h1></div>
+    <nav class="nav">
+      <button class="nav-item active" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
+      <button class="nav-item" data-page="keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>Keys</button>
+      <button class="nav-item" data-page="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h4m-2-2v4m7-1h.01M17 11h.01"/></svg>Games</button>
+      <button class="nav-item" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
+      <button class="nav-item" data-page="payloads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Payloads</button>
+      <button class="nav-item" data-page="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Account</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="who">Signed in as<strong id="whoami">admin</strong></div>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section id="page-dashboard" class="page">
+      <div class="page-header">
+        <div><h2>Dashboard</h2><p>Overview of your RORAX MODS server.</p></div>
+        <button class="btn btn-ghost" onclick="loadDashboard()">Refresh</button>
+      </div>
+      <div class="stats" id="statsGrid">
+        <div class="stat"><div class="stat-label">Total keys</div><div class="stat-value" id="stKeys">-</div></div>
+        <div class="stat"><div class="stat-label">Active keys</div><div class="stat-value accent" id="stActiveKeys">-</div></div>
+        <div class="stat"><div class="stat-label">Games</div><div class="stat-value" id="stGames">-</div></div>
+        <div class="stat"><div class="stat-label">Payloads</div><div class="stat-value" id="stPayloads">-</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Server status</h3></div>
+        <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+          <div><div class="stat-label">Service</div><div style="font-size:14px;margin-top:4px">aincrad-server</div></div>
+          <div><div class="stat-label">Last check</div><div style="font-size:14px;margin-top:4px" id="stTime">-</div></div>
+          <div><div class="stat-label">Connection mode</div><div style="font-size:14px;margin-top:4px" id="stConn">-</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEYS -->
+    <section id="page-keys" class="page hidden">
+      <div class="page-header">
+        <div><h2>Keys</h2><p>Create and manage authentication keys for users.</p></div>
+        <button class="btn btn-primary" style="width:auto" onclick="openKeyModal()">Add key</button>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Key</th><th>User</th><th>Expiry</th><th>HWID</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="keysBody"><tr><td colspan="6" class="empty">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMES -->
+    <section id="page-games" class="page hidden">
+      <div class="page-header">
+        <div><h2>Games</h2><p>Manage the game list served to the app.</p></div>
+        <button class="btn btn-primary" style="width:auto" onclick="openGameModal()">Add game</button>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Package</th><th>Version</th><th>Arch</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="gamesBody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="page-settings" class="page hidden">
+      <div class="page-header">
+        <div><h2>Settings</h2><p>Server settings returned to the app after login.</p></div>
+        <button class="btn btn-primary" style="width:auto" onclick="saveSettings()">Save settings</button>
+      </div>
+      <div class="panel">
+        <div class="form-grid">
+          <div class="field">
+            <label for="setConn">Connection mode</label>
+            <select id="setConn">
+              <option value="secure">secure</option>
+              <option value="direct">direct</option>
+              <option value="proxy">proxy</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div><div class="label">Secure mode</div><div class="desc">Enable secure connection behavior for clients.</div></div>
+          <label class="switch"><input type="checkbox" id="setSecure"><span></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="label">Emulator mode</div><div class="desc">Allow emulator-specific behavior.</div></div>
+          <label class="switch"><input type="checkbox" id="setEmu"><span></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="label">Stream mode</div><div class="desc">Enable streaming mode flag for clients.</div></div>
+          <label class="switch"><input type="checkbox" id="setStream"><span></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYLOADS -->
+    <section id="page-payloads" class="page hidden">
+      <div class="page-header">
+        <div><h2>Payloads</h2><p>Upload and manage payload JAR files served by /loader.</p></div>
+      </div>
+      <div class="panel" style="margin-bottom:24px">
+        <div class="panel-head"><h3>Upload payload</h3></div>
+        <div class="form-grid">
+          <div class="field"><label>Package name</label><input id="plPkg" placeholder="com.example.game"></div>
+          <div class="field"><label>Arch</label><input id="plArch" placeholder="arm64-v8a" value="arm64-v8a"></div>
+          <div class="field full"><label>JAR file</label><input id="plFile" type="file" accept=".jar"></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" style="width:auto" onclick="uploadPayload()">Upload</button></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Stored payloads</h3><button class="btn btn-ghost btn-sm" onclick="loadPayloads()">Refresh</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>File</th><th>Size</th><th>Modified</th><th>Actions</th></tr></thead>
+            <tbody id="payloadsBody"><tr><td colspan="4" class="empty">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:12px">Note: On Vercel, filesystem writes are not persistent across deployments. For production payload hosting, use Cloudflare R2 or similar object storage.</p>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section id="page-account" class="page hidden">
+      <div class="page-header">
+        <div><h2>Account</h2><p>Change the admin username or password.</p></div>
+      </div>
+      <div class="panel" style="max-width:560px">
+        <div class="panel-head"><h3>Admin credentials</h3></div>
+        <div class="form-grid" style="grid-template-columns:1fr">
+          <div class="field"><label>New username (optional)</label><input id="accUser" placeholder="admin"></div>
+          <div class="field"><label>Current password</label><input id="accCur" type="password"></div>
+          <div class="field"><label>New password</label><input id="accNew" type="password" placeholder="At least 4 characters"></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" style="width:auto" onclick="changePassword()">Update credentials</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- KEY MODAL -->
+<div class="modal-back" id="keyModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="keyModalTitle">Add key</h3><button class="modal-close" onclick="closeModal('keyModal')">&times;</button></div>
+    <div class="form-grid">
+      <div class="field full"><label>Key</label><input id="kKey" placeholder="MY-KEY-123"></div>
+      <div class="field"><label>User</label><input id="kUser" placeholder="user"></div>
+      <div class="field"><label>Expiry</label><input id="kExpiry" placeholder="2027-12-31 23:59:59"></div>
+      <div class="field"><label>HWID (* = any)</label><input id="kHwid" value="*"></div>
+      <div class="field"><label>Status</label>
+        <select id="kActive"><option value="true">Active</option><option value="false">Disabled</option></select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('keyModal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="saveKey()">Save key</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME MODAL -->
+<div class="modal-back" id="gameModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="gameModalTitle">Add game</h3><button class="modal-close" onclick="closeModal('gameModal')">&times;</button></div>
+    <div class="form-grid">
+      <div class="field"><label>Name</label><input id="gName" placeholder="Example Game"></div>
+      <div class="field"><label>Package name</label><input id="gPkg" placeholder="com.example.game"></div>
+      <div class="field"><label>Version</label><input id="gVer" placeholder="1.0.0"></div>
+      <div class="field"><label>Version code</label><input id="gCode" placeholder="1"></div>
+      <div class="field"><label>Arch</label><input id="gArch" placeholder="arm64-v8a" value="arm64-v8a"></div>
+      <div class="field"><label>Type</label><input id="gType" placeholder="unity" value="unity"></div>
+      <div class="field full"><label>Image URL</label><input id="gImg" placeholder="https://..."></div>
+      <div class="field"><label>Status</label>
+        <select id="gActive"><option value="true">Active</option><option value="false">Disabled</option></select>
+      </div>
+      <div class="field"><label>Emulator</label>
+        <select id="gEmu"><option value="false">No</option><option value="true">Yes</option></select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('gameModal')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="saveGame()">Save game</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let token = localStorage.getItem('rorax_token') || '';
+let keysCache = [];
+let gamesCache = [];
+
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = 'toast', 2800);
+}
+
+async function api(action, opts={}) {
+  const method = opts.method || 'GET';
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const fetchOpts = { method, headers };
+  if (opts.body) fetchOpts.body = JSON.stringify(opts.body);
+  let url = API + '/api/admin?action=' + encodeURIComponent(action);
+  if (opts.query) {
+    for (const [k,v] of Object.entries(opts.query)) url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(v);
+  }
+  const res = await fetch(url, fetchOpts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.status === 'error') throw new Error(data.message || 'Request failed');
+  return data;
+}
+
+function showApp(username) {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('whoami').textContent = username || 'admin';
+  loadDashboard();
+}
+
+function showLogin() {
+  token = '';
+  localStorage.removeItem('rorax_token');
+  document.getElementById('appView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('loginBtn');
+  const err = document.getElementById('loginError');
+  err.classList.remove('show');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const data = await api('login', { method: 'POST', body: {
+      username: document.getElementById('username').value.trim(),
+      password: document.getElementById('password').value
+    }});
+    token = data.token;
+    localStorage.setItem('rorax_token', token);
+    showApp(data.username);
+  } catch (e) {
+    err.textContent = e.message; err.classList.add('show');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', showLogin);
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const page = btn.dataset.page;
+    document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+    document.getElementById('page-' + page).classList.remove('hidden');
+    if (page === 'dashboard') loadDashboard();
+    if (page === 'keys') loadKeys();
+    if (page === 'games') loadGames();
+    if (page === 'settings') loadSettings();
+    if (page === 'payloads') loadPayloads();
+  });
+});
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-back').forEach(m => {
+  m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('show'); });
+});
+
+async function loadDashboard() {
+  try {
+    const data = await api('overview');
+    const o = data.overview;
+    document.getElementById('stKeys').textContent = o.keys;
+    document.getElementById('stActiveKeys').textContent = o.activeKeys;
+    document.getElementById('stGames').textContent = o.games;
+    document.getElementById('stPayloads').textContent = o.payloads;
+    document.getElementById('stTime').textContent = new Date(o.time).toLocaleString();
+    document.getElementById('stConn').textContent = (o.settings && o.settings.connection_mode) || '-';
+  } catch (e) { if (e.message.includes('Unauthorized')) showLogin(); else toast(e.message, true); }
+}
+
+/* KEYS */
+async function loadKeys() {
+  try {
+    const data = await api('keys');
+    keysCache = data.keys || [];
+    const body = document.getElementById('keysBody');
+    if (!keysCache.length) { body.innerHTML = '<tr><td colspan="6" class="empty">No keys yet. Add one to get started.</td></tr>'; return; }
+    body.innerHTML = keysCache.map((k, i) => `
+      <tr>
+        <td><code style="font-size:12px">${esc(k.key)}</code></td>
+        <td>${esc(k.user||'')}</td>
+        <td>${esc(k.expiry||'')}</td>
+        <td><code style="font-size:12px">${esc(k.hwid||'*')}</code></td>
+        <td><span class="badge ${k.active!==false?'badge-ok':'badge-off'}">${k.active!==false?'Active':'Disabled'}</span></td>
+        <td class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="editKey(${i})">Edit</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleKey(${i})">${k.active!==false?'Disable':'Enable'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteKey('${escAttr(k.key)}')">Delete</button>
+        </td>
+      </tr>`).join('');
+  } catch (e) { toast(e.message, true); }
+}
+
+function openKeyModal(k=null) {
+  document.getElementById('keyModalTitle').textContent = k ? 'Edit key' : 'Add key';
+  document.getElementById('kKey').value = k ? k.key : '';
+  document.getElementById('kKey').disabled = !!k;
+  document.getElementById('kUser').value = k ? k.user || '' : '';
+  document.getElementById('kExpiry').value = k ? k.expiry || '' : '2099-12-31 23:59:59';
+  document.getElementById('kHwid').value = k ? k.hwid || '*' : '*';
+  document.getElementById('kActive').value = k && k.active === false ? 'false' : 'true';
+  document.getElementById('keyModal').classList.add('show');
+}
+function editKey(i) { openKeyModal(keysCache[i]); }
+async function saveKey() {
+  const body = {
+    key: document.getElementById('kKey').value.trim(),
+    user: document.getElementById('kUser').value.trim(),
+    expiry: document.getElementById('kExpiry').value.trim(),
+    hwid: document.getElementById('kHwid').value.trim() || '*',
+    active: document.getElementById('kActive').value === 'true'
+  };
+  if (!body.key) return toast('Key is required', true);
+  try {
+    await api('keys', { method: 'POST', body });
+    closeModal('keyModal'); toast('Key saved'); loadKeys(); loadDashboard();
+  } catch (e) { toast(e.message, true); }
+}
+async function toggleKey(i) {
+  const k = keysCache[i];
+  try {
+    await api('keys', { method: 'PUT', body: { ...k, active: k.active === false } });
+    toast('Key updated'); loadKeys(); loadDashboard();
+  } catch (e) { toast(e.message, true); }
+}
+async function deleteKey(key) {
+  if (!confirm('Delete key "' + key + '"?')) return;
+  try { await api('keys', { method: 'DELETE', query: { key } }); toast('Key deleted'); loadKeys(); loadDashboard(); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* GAMES */
+async function loadGames() {
+  try {
+    const data = await api('games');
+    gamesCache = data.games || [];
+    const body = document.getElementById('gamesBody');
+    if (!gamesCache.length) { body.innerHTML = '<tr><td colspan="7" class="empty">No games yet. Add one to get started.</td></tr>'; return; }
+    body.innerHTML = gamesCache.map((g, i) => `
+      <tr>
+        <td>${esc(g.name||'')}</td>
+        <td><code style="font-size:12px">${esc(g.packageName||'')}</code></td>
+        <td>${esc(g.version||'')}</td>
+        <td>${esc(g.arch||'')}</td>
+        <td>${esc(g.type||'')}</td>
+        <td><span class="badge ${g.active!==false?'badge-ok':'badge-off'}">${g.active!==false?'Active':'Disabled'}</span></td>
+        <td class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="editGame(${i})">Edit</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleGame(${i})">${g.active!==false?'Disable':'Enable'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteGame('${escAttr(g.packageName)}')">Delete</button>
+        </td>
+      </tr>`).join('');
+  } catch (e) { toast(e.message, true); }
+}
+
+function openGameModal(g=null) {
+  document.getElementById('gameModalTitle').textContent = g ? 'Edit game' : 'Add game';
+  document.getElementById('gName').value = g ? g.name||'' : '';
+  document.getElementById('gPkg').value = g ? g.packageName||'' : '';
+  document.getElementById('gPkg').disabled = !!g;
+  document.getElementById('gVer').value = g ? g.version||'' : '1.0.0';
+  document.getElementById('gCode').value = g ? g.versionCode||'' : '1';
+  document.getElementById('gArch').value = g ? g.arch||'' : 'arm64-v8a';
+  document.getElementById('gType').value = g ? g.type||'' : 'unity';
+  document.getElementById('gImg').value = g ? g.image||'' : '';
+  document.getElementById('gActive').value = g && g.active === false ? 'false' : 'true';
+  document.getElementById('gEmu').value = g && g.emulator ? 'true' : 'false';
+  document.getElementById('gameModal').classList.add('show');
+}
+function editGame(i) { openGameModal(gamesCache[i]); }
+async function saveGame() {
+  const body = {
+    name: document.getElementById('gName').value.trim(),
+    packageName: document.getElementById('gPkg').value.trim(),
+    version: document.getElementById('gVer').value.trim(),
+    versionCode: document.getElementById('gCode').value.trim(),
+    arch: document.getElementById('gArch').value.trim(),
+    type: document.getElementById('gType').value.trim(),
+    image: document.getElementById('gImg').value.trim(),
+    active: document.getElementById('gActive').value === 'true',
+    emulator: document.getElementById('gEmu').value === 'true'
+  };
+  if (!body.packageName) return toast('Package name is required', true);
+  try {
+    await api('games', { method: 'POST', body });
+    closeModal('gameModal'); toast('Game saved'); loadGames(); loadDashboard();
+  } catch (e) { toast(e.message, true); }
+}
+async function toggleGame(i) {
+  const g = gamesCache[i];
+  try { await api('games', { method: 'POST', body: { ...g, active: g.active === false } }); toast('Game updated'); loadGames(); loadDashboard(); }
+  catch (e) { toast(e.message, true); }
+}
+async function deleteGame(packageName) {
+  if (!confirm('Delete game "' + packageName + '"?')) return;
+  try { await api('games', { method: 'DELETE', query: { packageName } }); toast('Game deleted'); loadGames(); loadDashboard(); }
+  catch (e) { toast(e.message, true); }
+}
+
+/* SETTINGS */
+async function loadSettings() {
+  try {
+    const data = await api('settings');
+    const s = data.settings || {};
+    document.getElementById('setConn').value = s.connection_mode || 'secure';
+    document.getElementById('setSecure').checked = !!s.secure_mode;
+    document.getElementById('setEmu').checked = !!s.emulator_mode;
+    document.getElementById('setStream').checked = !!s.stream_mode;
+  } catch (e) { toast(e.message, true); }
+}
+async function saveSettings() {
+  try {
+    await api('settings', { method: 'POST', body: {
+      connection_mode: document.getElementById('setConn').value,
+      secure_mode: document.getElementById('setSecure').checked,
+      emulator_mode: document.getElementById('setEmu').checked,
+      stream_mode: document.getElementById('setStream').checked
+    }});
+    toast('Settings saved'); loadDashboard();
+  } catch (e) { toast(e.message, true); }
+}
+
+/* PAYLOADS */
+async function loadPayloads() {
+  try {
+    const data = await api('payloads');
+    const list = data.payloads || [];
+    const body = document.getElementById('payloadsBody');
+    if (!list.length) { body.innerHTML = '<tr><td colspan="4" class="empty">No payloads uploaded.</td></tr>'; return; }
+    body.innerHTML = list.map(p => `
+      <tr>
+        <td><code style="font-size:12px">${esc(p.name)}</code></td>
+        <td>${fmtBytes(p.size)}</td>
+        <td>${new Date(p.mtime).toLocaleString()}</td>
+        <td class="actions"><button class="btn btn-danger btn-sm" onclick="deletePayload('${escAttr(p.name)}')">Delete</button></td>
+      </tr>`).join('');
+  } catch (e) { toast(e.message, true); }
+}
+
+async function uploadPayload() {
+  const pkg = document.getElementById('plPkg').value.trim();
+  const arch = document.getElementById('plArch').value.trim() || 'arm64-v8a';
+  const file = document.getElementById('plFile').files[0];
+  if (!pkg) return toast('Package name is required', true);
+  if (!file) return toast('Select a JAR file', true);
+  try {
+    const dataBase64 = await fileToBase64(file);
+    await api('payloads', { method: 'POST', body: { packageName: pkg, arch, dataBase64 } });
+    toast('Payload uploaded'); document.getElementById('plFile').value = ''; loadPayloads(); loadDashboard();
+  } catch (e) { toast(e.message, true); }
+}
+async function deletePayload(name) {
+  if (!confirm('Delete payload "' + name + '"?')) return;
+  try { await api('payloads', { method: 'DELETE', query: { name } }); toast('Payload deleted'); loadPayloads(); loadDashboard(); }
+  catch (e) { toast(e.message, true); }
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => { const s = String(reader.result); resolve(s.split(',')[1] || ''); };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ACCOUNT */
+async function changePassword() {
+  const cur = document.getElementById('accCur').value;
+  const nw = document.getElementById('accNew').value;
+  const username = document.getElementById('accUser').value.trim();
+  if (!cur || !nw) return toast('Fill current and new password', true);
+  try {
+    await api('password', { method: 'POST', body: { currentPassword: cur, newPassword: nw, username } });
+    toast('Credentials updated. Please sign in again.');
+    showLogin();
+  } catch (e) { toast(e.message, true); }
+}
+
+/* HELPERS */
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escAttr(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g, "\\'"); }
+function fmtBytes(n) { if (!n) return '0 B'; const u=['B','KB','MB','GB']; let i=0; while(n>=1024&&i<u.length-1){n/=1024;i++;} return n.toFixed(i?1:0)+' '+u[i]; }
+
+async function boot() {
+  if (!token) return showLogin();
+  try {
+    const data = await api('me');
+    showApp(data.username);
+  } catch { showLogin(); }
+}
+boot();
+</script>
+</body>
+</html>

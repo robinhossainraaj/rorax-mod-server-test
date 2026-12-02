@@ -8,6 +8,9 @@
     { "source": "/games", "destination": "/api/games" },
     { "source": "/config", "destination": "/api/config" },
     { "source": "/loader", "destination": "/api/loader" },
-    { "source": "/getLoader", "destination": "/api/loader" }
+    { "source": "/getLoader", "destination": "/api/loader" },
+    { "source": "/api/admin/:action", "destination": "/api/admin?action=:action" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/(.*)", "destination": "/index.html" }
   ]
 }
