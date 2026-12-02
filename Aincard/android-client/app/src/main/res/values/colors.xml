@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rorax_background">#FF0A0B0E</color>
+    <color name="rorax_surface">#FF0E1014</color>
+    <color name="rorax_primary">#FFC7F542</color>
+    <color name="rorax_on_surface">#FFF2F4EC</color>
+    <color name="rorax_on_surface_variant">#FFB9BFC9</color>
+    <color name="rorax_error">#FFFF6B6B</color>
+    <color name="rorax_error_container">#FF4A1414</color>
+    <color name="rorax_on_error_container">#FFFFDAD4</color>
+    <color name="rorax_secondary">#FFA8B8FF</color>
+</resources>

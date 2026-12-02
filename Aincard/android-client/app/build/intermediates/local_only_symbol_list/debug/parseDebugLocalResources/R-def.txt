@@ -1,0 +1,11 @@
+R_DEF: Internal format may change without notice
+local
+color rorax_background
+color rorax_error
+color rorax_error_container
+color rorax_on_error_container
+color rorax_on_surface
+color rorax_on_surface_variant
+color rorax_primary
+color rorax_secondary
+color rorax_surface

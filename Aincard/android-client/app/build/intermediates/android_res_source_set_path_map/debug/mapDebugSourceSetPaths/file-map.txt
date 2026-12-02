@@ -1,0 +1,8 @@
+com.rorax.mods.app-pngs-0 /storage/emulated/0/AntiGem🧄/REA Reverse Engineer Anything _/Aincard/android-client/app/build/generated/res/pngs/debug
+com.rorax.mods.app-updated_navigation_xml-1 /storage/emulated/0/AntiGem🧄/REA Reverse Engineer Anything _/Aincard/android-client/app/build/generated/updated_navigation_xml/debug
+com.rorax.mods.app-packageDebugResources-2 /storage/emulated/0/AntiGem🧄/REA Reverse Engineer Anything _/Aincard/android-client/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.rorax.mods.app-packageDebugResources-3 /storage/emulated/0/AntiGem🧄/REA Reverse Engineer Anything _/Aincard/android-client/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.rorax.mods.app-debug-4 /storage/emulated/0/AntiGem🧄/REA Reverse Engineer Anything _/Aincard/android-client/app/build/intermediates/merged_res/debug/mergeDebugResources
+com.rorax.mods.app-debug-5 /storage/emulated/0/AntiGem🧄/REA Reverse Engineer Anything _/Aincard/android-client/app/src/debug/res
+com.rorax.mods.app-main-6 /storage/emulated/0/AntiGem🧄/REA Reverse Engineer Anything _/Aincard/android-client/app/src/main/res
+gradleHome-0 /data/data/ai.antigem/files/home/.gradle

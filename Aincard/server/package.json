@@ -1,0 +1,14 @@
+{
+  "name": "aincrad-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend for the AINCRAD-style mod manager: auth keys, game list, payload delivery.",
+  "scripts": {
+    "dev": "node server.js",
+    "check": "node scripts/manage.js list"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

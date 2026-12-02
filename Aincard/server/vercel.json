@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": "aincrad-server",
+  "rewrites": [
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/login", "destination": "/api/login" },
+    { "source": "/auth", "destination": "/api/login" },
+    { "source": "/games", "destination": "/api/games" },
+    { "source": "/config", "destination": "/api/config" },
+    { "source": "/loader", "destination": "/api/loader" },
+    { "source": "/getLoader", "destination": "/api/loader" }
+  ]
+}
